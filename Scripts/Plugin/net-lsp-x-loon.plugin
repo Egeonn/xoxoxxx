@@ -1,0 +1,41 @@
+#!name = 网络信息 𝕏 (自定义 DNS 魔改版)
+#!desc = 基于 xream/net-lsp-x 改造：支持 Loon 可视化开关与下拉配置、自定义 DoH 解析节点入口域名并在弹窗中展示 DNS 解析详情
+#!author = xream (Loon Mod)
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
+
+[Argument]
+# --- DNS 解析配置 ---
+DNS = select,"ali","tencent","cf","google","custom",tag=DNS 解析服务器,desc=用于解析节点入口域名及测试域名；选 custom 时使用下方自定义 DoH 地址
+CUSTOM_DNS_URL = input,"",tag=自定义 DoH 地址,desc=仅 DNS 选 custom 时生效，需支持 DoH JSON API（如 https://dns.alidns.com/resolve）
+DNS_ROUTE = select,"DIRECT","PROXY",tag=DNS 查询线路,desc=DIRECT 走直连查询 DoH；PROXY 走当前测试节点查询 DoH
+DNS_TEST_DOMAIN = input,"",tag=额外测试域名 (可选),desc=留空则仅解析节点入口域名；填写域名（如 www.google.com）时额外显示该域名的 DNS 解析结果
+SHOW_DNS = switch,true,tag=弹窗显示 DNS 详情,desc=在结果弹窗中展示所用 DNS 服务器、入口域名解析结果、TTL 与耗时
+
+# --- IP 查询接口配置 ---
+DOMESTIC_IPv4 = select,"spcn","ipip","bilibili","126","cip","pingan","youdao","netart",tag=国内 IPv4 接口,desc=查询直连入口 IP 与归属地的国内接口
+LANDING_IPv4 = select,"ipapi","ipsb","ipwhois","ipapiis","ipinfo",tag=落地 IPv4 接口,desc=查询节点落地 IP 与归属地的海外接口
+LANDING_IPv4_KEY = input,"",tag=落地接口 Key (可选),desc=LANDING_IPv4 选 ipinfo 时填写 token，其余接口留空即可
+
+# --- 展示项开关 ---
+IPv6 = switch,false,tag=显示 IPv6,desc=额外检测直连与代理的 IPv6 地址
+FLAG = switch,true,tag=显示国旗,desc=在归属地前显示国家/地区旗帜 Emoji
+ASN = switch,true,tag=显示 ASN,desc=显示落地/入口 IP 的自治系统编号
+ORG = switch,false,tag=显示 ORG,desc=显示落地/入口 IP 的所属组织信息
+PRIVACY = switch,false,tag=显示隐私/风控属性,desc=仅 LANDING_IPv4 选择 ipapiis 时生效（VPN/代理/机房标记）
+SSID = switch,false,tag=显示 Wi-Fi SSID,desc=在顶部展示当前连接的 Wi-Fi 名称
+LAN = switch,false,tag=显示局域网 IP,desc=在顶部展示本机内网 IP
+MASK = switch,false,tag=隐私打码,desc=对 IP 与详细归属地进行脱敏打码，便于截图分享
+
+# --- 切网通知与高级参数 ---
+ENABLE_EVENT = switch,false,tag=切网自动通知,desc=切换 Wi-Fi/蜂窝网络且 IP 发生变化时自动推送通知
+EVENT_DELAY = input,"3",tag=切网延迟 (秒),desc=网络变化后等待多少秒再开始查询，避免刚切网请求失败
+ENTRANCE_DELAY = input,"0",tag=入口查询延迟 (秒),desc=查完落地后等待指定秒数再查入口归属地，降低风控概率
+TIMEOUT = input,"6",tag=单次请求超时 (秒),desc=每个 HTTP/DoH 请求的超时时间
+RETRIES = input,"1",tag=失败重试次数,desc=单个接口失败后的最大重试次数
+
+[Script]
+# 节点长按/检测入口（交互弹窗模式）
+generic script-path=net-lsp-x-loon.js, timeout=60, tag=网络信息 𝕏, img-url=globe.asia.australia.system, argument=[{DNS},{CUSTOM_DNS_URL},{DNS_ROUTE},{DNS_TEST_DOMAIN},{SHOW_DNS},{DOMESTIC_IPv4},{LANDING_IPv4},{LANDING_IPv4_KEY},{IPv6},{FLAG},{ASN},{ORG},{PRIVACY},{SSID},{LAN},{MASK},{ENTRANCE_DELAY},{TIMEOUT},{RETRIES}]
+
+# 切网自动触发（受 ENABLE_EVENT 开关控制，IP 未变时不重复弹窗）
+network-changed script-path=net-lsp-x-loon.js, timeout=60, tag=网络信息变化 𝕏, argument=[{ENABLE_EVENT},{EVENT_DELAY},{DNS},{CUSTOM_DNS_URL},{DNS_ROUTE},{DNS_TEST_DOMAIN},{SHOW_DNS},{DOMESTIC_IPv4},{LANDING_IPv4},{LANDING_IPv4_KEY},{IPv6},{FLAG},{ASN},{ORG},{PRIVACY},{SSID},{LAN},{MASK},{ENTRANCE_DELAY},{TIMEOUT},{RETRIES}]
