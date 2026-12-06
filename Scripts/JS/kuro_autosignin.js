@@ -1,6 +1,8 @@
 /**
- * 库街区 Surge 自动签到脚本框架
- * 兼容模式：http-request（自动捕获凭证） / cron（定时签到）
+ * 库街区 Surge 自动签到脚本
+ * 支持模块参数：
+ * - cron: 自定义定时签到时间
+ * - capture: 控制是否启用 Token 自动拦截（true/false）
  */
 
 const STORE_KEY = "kuro_autosignin_auth";
@@ -28,6 +30,11 @@ if (typeof $request !== "undefined") {
 
 // ==================== 模式一：自动拦截凭证 ====================
 function captureAuth() {
+  // 检查模块参数开关，关闭时直接静默放行
+  if (!isCaptureEnabled()) {
+    return $done({});
+  }
+
   try {
     const headers = $request.headers || {};
     const token = getHeader(headers, "token");
@@ -48,13 +55,12 @@ function captureAuth() {
     const oldRaw = $persistentStore.read(STORE_KEY);
     const oldAuth = oldRaw ? JSON.parse(oldRaw) : null;
 
-    // 仅在首次捕获或 token 变更时写入并通知，避免频繁打扰
     if (!oldAuth || oldAuth.token !== newAuth.token) {
       $persistentStore.write(JSON.stringify(newAuth), STORE_KEY);
       $notification.post(
         NOTIFY_TITLE,
         "凭证获取成功",
-        "已自动保存最新的库街区 Token 与设备标识"
+        "已保存最新 Token，可在模块参数中将 capture 改为 false 关闭拦截"
       );
       console.log("[Kuro] 已更新并保存凭证");
     }
@@ -76,7 +82,7 @@ async function runCronSignIn() {
       $notification.post(
         NOTIFY_TITLE,
         "未找到凭证",
-        "请先开启 MitM 并打开库街区 App 的「我的」页面"
+        "请确认模块参数 capture 为 true，并打开库街区「我的」页面"
       );
       return;
     }
@@ -87,7 +93,7 @@ async function runCronSignIn() {
     // 1. 校验 Token 并获取 userId
     const mineRes = await postForm(API.USER_MINE, {}, headers);
     if (mineRes.code !== 200 || !mineRes.data?.mine?.userId) {
-      throw new Error(`Token 失效或接口异常: ${mineRes.msg || mineRes.code}`);
+      throw new Error(`Token 已失效，请开启 capture 重新获取 (${mineRes.msg || mineRes.code})`);
     }
     const userId = mineRes.data.mine.userId;
 
@@ -120,7 +126,7 @@ async function runCronSignIn() {
       }
 
       if (roleRes.data.length === 0) {
-        continue; // 未绑定该游戏则跳过
+        continue;
       }
 
       for (const role of roleRes.data) {
@@ -148,8 +154,6 @@ async function runCronSignIn() {
       }
     }
 
-    // 4. [扩展位] 如需社区每日任务（浏览/点赞/分享），可在此处追加异步方法
-
     const subtitle = hasError ? "部分任务执行异常" : "全部签到完成";
     $notification.post(NOTIFY_TITLE, subtitle, logs.join("\n"));
     console.log(`[Kuro] 执行结果:\n${logs.join("\n")}`);
@@ -162,6 +166,14 @@ async function runCronSignIn() {
 }
 
 // ==================== 工具函数 ====================
+
+function isCaptureEnabled() {
+  if (typeof $argument === "undefined" || $argument === null || $argument === "") {
+    return true;
+  }
+  const val = String($argument).trim().toLowerCase();
+  return !["false", "0", "off", "no", "关闭", "否"].includes(val);
+}
 
 function buildHeaders(auth) {
   const headers = {
