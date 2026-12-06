@@ -35,7 +35,7 @@ RETRIES = input,"1",tag=失败重试次数,desc=单个接口失败后的最大�
 
 [Script]
 # 节点长按/检测入口（交互弹窗模式）
-generic script-path=net-lsp-x-loon.js, timeout=60, tag=网络信息 𝕏, img-url=globe.asia.australia.system, argument=[{DNS},{CUSTOM_DNS_URL},{DNS_ROUTE},{DNS_TEST_DOMAIN},{SHOW_DNS},{DOMESTIC_IPv4},{LANDING_IPv4},{LANDING_IPv4_KEY},{IPv6},{FLAG},{ASN},{ORG},{PRIVACY},{SSID},{LAN},{MASK},{ENTRANCE_DELAY},{TIMEOUT},{RETRIES}]
+generic script-path=https://raw.githubusercontent.com/Egeonn/xoxoxxx/refs/heads/idk/Scripts/JS/net-lsp-x-loon.js, timeout=60, tag=网络信息 𝕏, img-url=globe.asia.australia.system, argument=[{DNS},{CUSTOM_DNS_URL},{DNS_ROUTE},{DNS_TEST_DOMAIN},{SHOW_DNS},{DOMESTIC_IPv4},{LANDING_IPv4},{LANDING_IPv4_KEY},{IPv6},{FLAG},{ASN},{ORG},{PRIVACY},{SSID},{LAN},{MASK},{ENTRANCE_DELAY},{TIMEOUT},{RETRIES}]
 
 # 切网自动触发（受 ENABLE_EVENT 开关控制，IP 未变时不重复弹窗）
-network-changed script-path=net-lsp-x-loon.js, timeout=60, tag=网络信息变化 𝕏, argument=[{ENABLE_EVENT},{EVENT_DELAY},{DNS},{CUSTOM_DNS_URL},{DNS_ROUTE},{DNS_TEST_DOMAIN},{SHOW_DNS},{DOMESTIC_IPv4},{LANDING_IPv4},{LANDING_IPv4_KEY},{IPv6},{FLAG},{ASN},{ORG},{PRIVACY},{SSID},{LAN},{MASK},{ENTRANCE_DELAY},{TIMEOUT},{RETRIES}]
+network-changed script-path=https://raw.githubusercontent.com/Egeonn/xoxoxxx/refs/heads/idk/Scripts/JS/net-lsp-x-loon.js, timeout=60, tag=网络信息变化 𝕏, argument=[{ENABLE_EVENT},{EVENT_DELAY},{DNS},{CUSTOM_DNS_URL},{DNS_ROUTE},{DNS_TEST_DOMAIN},{SHOW_DNS},{DOMESTIC_IPv4},{LANDING_IPv4},{LANDING_IPv4_KEY},{IPv6},{FLAG},{ASN},{ORG},{PRIVACY},{SSID},{LAN},{MASK},{ENTRANCE_DELAY},{TIMEOUT},{RETRIES}]
