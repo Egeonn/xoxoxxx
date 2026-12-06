@@ -1,13 +1,9 @@
 #!name=库街区自动签到
-#!desc=打开库街区「我的」页面自动获取 Token，每日定时执行社区与游戏（鸣潮/战双）签到
-#!system=ios,macos
+#!desc=打开库街区「我的」页面自动获取 Token，每日定时执行社区与游戏签到
 
 [Script]
-# 1. 自动拦截凭证：访问「我的」页面时触发，无需读取请求体
-库街区获取Token = type=http-request, pattern=^https:\/\/api\.kurobbs\.com\/user\/mineV2, requires-body=0, max-size=0, timeout=10, script-path=https://raw.githubusercontent.com/Egeonn/xoxoxxx/refs/heads/idk/Scripts/JS/kuro_autosignin.js
-
-# 2. 每日定时签到：默认每天 08:10 执行，timeout 设为 60 秒防止多角色请求超时
-库街区每日签到 = type=cron, cronexp="10 8 * * *", timeout=60, wake-system=1, script-path=kuro_autosignin.js
+库街区获取Token = type=http-request,pattern=^https://api\.kurobbs\.com/user/mineV2,timeout=10,script-path=kuro_autosignin.js
+库街区每日签到 = type=cron,cronexp="10 8 * * *",timeout=60,wake-system=true,script-path=kuro_autosignin.js
 
 [MITM]
 hostname = %APPEND% api.kurobbs.com
