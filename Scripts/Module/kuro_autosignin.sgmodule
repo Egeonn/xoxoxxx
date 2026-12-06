@@ -4,8 +4,8 @@
 #!arguments-desc=cron: 每日签到 Cron 表达式（默认每天 08:10，格式：分 时 日 月 周）\ncapture: 是否开启自动获取 Token（填 true 开启，填 false 关闭）
 
 [Script]
-库街区获取Token = type=http-request,pattern=^https://api\.kurobbs\.com/user/mineV2,timeout=10,script-path=kuro_autosignin.js,argument="{{{capture}}}"
-库街区每日签到 = type=cron,cronexp="{{{cron}}}",timeout=60,wake-system=true,script-path=kuro_autosignin.js
+库街区获取Token = type=http-request,pattern=^https://api\.kurobbs\.com/user/mineV2,timeout=10,script-path=https://raw.githubusercontent.com/Egeonn/xoxoxxx/refs/heads/idk/Scripts/JS/kuro_autosignin.js,argument="{{{capture}}}"
+库街区每日签到 = type=cron,cronexp="{{{cron}}}",timeout=60,wake-system=true,script-path=https://raw.githubusercontent.com/Egeonn/xoxoxxx/refs/heads/idk/Scripts/JS/kuro_autosignin.js
 
 [MITM]
 hostname = %APPEND% api.kurobbs.com
